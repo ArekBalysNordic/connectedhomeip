@@ -14,7 +14,10 @@
 #   limitations under the License.
 #
 
-rsource "../../zephyr/Kconfig"
+# nRF Connect platform configuration. It is sourced by the generic Zephyr CHIP
+# module Kconfig (config/zephyr/chip-module/Kconfig), as for other vendors.
+
+if SOC_FAMILY_NORDIC_NRF
 
 config CHIP
 	imply NVS if !SOC_FLASH_NRF_RRAM
@@ -531,3 +534,5 @@ config CHIP_BLE_MULTI_IDENTITY_SUPPORT
     identity.
 
 endif # CHIP
+
+endif # SOC_FAMILY_NORDIC_NRF
