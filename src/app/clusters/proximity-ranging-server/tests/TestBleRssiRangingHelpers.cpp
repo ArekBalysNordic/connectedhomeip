@@ -90,12 +90,12 @@ TEST_F(TestBleRssiRangingHelpers, EncodeObfuscatesDeviceId)
 
 // Known-answer test: pins the exact on-air obfuscated bytes so the wire format
 // cannot drift silently. The expected value is HMAC-SHA256(kSessionKey,
-// kDeviceId_BE || kMsgCounter_BE) truncated to the leading kObfuscatedLen bytes,
+// kDeviceId_BE || kMsgCounter_LE) truncated to the leading kObfuscatedLen bytes,
 // computed by an independent implementation (Python's hmac module) rather than
 // by the code under test:
 //
-//   message  = 01 02 03 04 05 06 07 08 2A 2B
-//   full tag = a9e1319f58876ae42c29485c6f6466866c4f296fca290a30650a355a18594d05
+//   message  = 01 02 03 04 05 06 07 08 2B 2A
+//   full tag = d664e402eda9637d76f1736aad2515c503dc3e96970370f436ecee6d9578cef3
 //
 // The round-trip and property tests share EncodeBeaconPayload's internal HMAC
 // helper, so a systematic layout bug (wrong endianness, wrong truncation,
@@ -103,7 +103,7 @@ TEST_F(TestBleRssiRangingHelpers, EncodeObfuscatesDeviceId)
 TEST_F(TestBleRssiRangingHelpers, EncodeMatchesKnownAnswerVector)
 {
     static constexpr uint8_t kExpectedObfuscatedId[kObfuscatedLen] = {
-        0xA9, 0xE1, 0x31, 0x9F, 0x58, 0x87, 0x6A, 0xE4, 0x2C, 0x29, 0x48, 0x5C, 0x6F, 0x64, 0x66, 0x86,
+        0xD6, 0x64, 0xE4, 0x02, 0xED, 0xA9, 0x63, 0x7D, 0x76, 0xF1, 0x73, 0x6A, 0xAD, 0x25, 0x15, 0xC5,
     };
 
     ChipBLEProximityRangingIdentificationInfo payload;

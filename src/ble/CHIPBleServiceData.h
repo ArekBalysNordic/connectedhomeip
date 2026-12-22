@@ -139,26 +139,24 @@ struct ChipBLEDeviceIdentificationInfo
  * chip BLE Device Proximity Ranging Identification Information Block
  *
  * Defines the over-the-air encoded format of the proximity ranging identification
- * information block that appears within chip BLE service advertisement data.
- * Total size: 21 bytes.
+ * information block that appears within chip BLE service advertisement data, as
+ * specified by "Matter BLE Service Data payload format — Proximity Ranging OpCode"
+ * (Matter Specification, "BLE Beacon RSSI Ranging Advertisement Frame").
+ * Total size: 20 bytes.
  */
 struct ChipBLEProximityRangingIdentificationInfo
 {
     /**
      * OpCode for Proximity Ranging BLE advertisement.
      * Note: Shares value 0x02 with kchipBLEServiceDataType_TokenIdentificationInfo.
-     * Proximity Ranging payloads are distinguished by their unique struct layout (21 bytes).
+     * Proximity Ranging payloads are distinguished by their unique struct layout (20 bytes).
      */
     constexpr static uint8_t kOpCode = 0x02;
 
-    constexpr static uint8_t kAdvertisementVersionMask      = 0xf0;
-    constexpr static uint8_t kAdvertisementVersionShiftBits = 4u;
-
     uint8_t OpCode;                    // Byte 0: 0x02 = Proximity Ranging
-    uint8_t AdvVersionAndReserved;     // Byte 1: Bits[7:4] = Adv version, Bits[3:0] = Reserved
-    uint8_t MsgCounter[2];             // Bytes 2-3: 16-bit Message Counter (big-endian)
-    uint8_t ObfuscatedBLEDeviceId[16]; // Bytes 4-19: HMAC-SHA256 obfuscated BLEDeviceId
-    int8_t TxPower;                    // Byte 20: Tx Power
+    uint8_t MsgCounter[2];             // Bytes 1-2: BLERBCMessageCounter (little-endian)
+    uint8_t ObfuscatedBLEDeviceId[16]; // Bytes 3-18: HMAC-SHA256 obfuscated BLEDeviceID
+    int8_t TxPower;                    // Byte 19: Tx Power in dBm
 
     void Init()
     {
@@ -166,20 +164,9 @@ struct ChipBLEProximityRangingIdentificationInfo
         OpCode = kOpCode;
     }
 
-    uint8_t GetAdvVersion() const
-    {
-        return static_cast<uint8_t>((AdvVersionAndReserved & kAdvertisementVersionMask) >> kAdvertisementVersionShiftBits);
-    }
+    uint16_t GetMsgCounter() const { return chip::Encoding::LittleEndian::Get16(MsgCounter); }
 
-    void SetAdvVersion(uint8_t version)
-    {
-        AdvVersionAndReserved = static_cast<uint8_t>((AdvVersionAndReserved & ~kAdvertisementVersionMask) |
-                                                     ((version << kAdvertisementVersionShiftBits) & kAdvertisementVersionMask));
-    }
-
-    uint16_t GetMsgCounter() const { return chip::Encoding::BigEndian::Get16(MsgCounter); }
-
-    void SetMsgCounter(uint16_t counter) { chip::Encoding::BigEndian::Put16(MsgCounter, counter); }
+    void SetMsgCounter(uint16_t counter) { chip::Encoding::LittleEndian::Put16(MsgCounter, counter); }
 
     int8_t GetTxPower() const { return TxPower; }
 
@@ -198,8 +185,8 @@ struct ChipBLEProximityRangingIdentificationInfo
 
 } __attribute__((packed));
 
-static_assert(sizeof(ChipBLEProximityRangingIdentificationInfo) == 21,
-              "Proximity Ranging identification info must be exactly 21 bytes");
+static_assert(sizeof(ChipBLEProximityRangingIdentificationInfo) == 20,
+              "Proximity Ranging identification info must be exactly 20 bytes");
 
 } /* namespace Ble */
 } /* namespace chip */

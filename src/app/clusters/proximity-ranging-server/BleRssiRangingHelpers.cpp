@@ -55,10 +55,11 @@ CHIP_ERROR HmacObfuscateBleDeviceId(uint64_t bleDeviceId, uint16_t messageCounte
     // meaningful here and would silently produce a keyless tag.
     VerifyOrReturnError(!sessionKey.empty(), CHIP_ERROR_INVALID_ARGUMENT);
 
-    // HMAC message: BLEDeviceID (8 bytes, big-endian) || BLERBCMessageCounter (2 bytes, big-endian).
+    // HMAC message (nonce): PeerBLEDeviceID (8 bytes) || BLERBCMessageCounter (2 bytes, little-endian per the specification).
+    // The specification does not state the byte order of the 8-byte BLEDeviceID; it is kept big-endian.
     uint8_t message[sizeof(bleDeviceId) + sizeof(messageCounter)] = {};
     Encoding::BigEndian::Put64(message, bleDeviceId);
-    Encoding::BigEndian::Put16(message + sizeof(bleDeviceId), messageCounter);
+    Encoding::LittleEndian::Put16(message + sizeof(bleDeviceId), messageCounter);
 
     uint8_t hmacTag[Crypto::kSHA256_Hash_Length] = {};
     Crypto::HMAC_sha hmac;
